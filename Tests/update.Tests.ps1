@@ -515,4 +515,54 @@ Describe 'prism update' {
         ThenLockFileDoesntExist
         ThenReturned 0
     }
+
+    It 'should pick rc10 over rc9 for prerelease versions' {
+        Mock -CommandName 'Find-Module' -ModuleName 'Prism' -MockWith {
+            @(
+                [pscustomobject]@{
+                    Name                     = 'SampleModule'
+                    Version                  = '1.0.0-rc9'
+                    Repository               = 'PSGallery'
+                    RepositorySourceLocation = $script:defaultLocation
+                    PublishedDate            = [datetime]'2026-01-09T00:00:00Z'
+                },
+                [pscustomobject]@{
+                    Name                     = 'SampleModule'
+                    Version                  = '1.0.0-rc10'
+                    Repository               = 'PSGallery'
+                    RepositorySourceLocation = $script:defaultLocation
+                    PublishedDate            = [datetime]'2026-01-10T00:00:00Z'
+                },
+                [pscustomobject]@{
+                    Name                     = 'SampleModule'
+                    Version                  = '1.0.0-rc2'
+                    Repository               = 'PSGallery'
+                    RepositorySourceLocation = $script:defaultLocation
+                    PublishedDate            = [datetime]'2026-01-02T00:00:00Z'
+                }
+            )
+        }
+
+        GivenPrismFile @'
+{
+    "PSModules": [
+        {
+            "Name": "SampleModule",
+            "AllowPrerelease": true
+        }
+    ]
+}
+'@
+        WhenLocking
+        ThenLockFileIs ([pscustomobject]@{
+            PSModules = @(
+                [pscustomobject]@{
+                    name = 'SampleModule';
+                    version = '1.0.0-rc10';
+                    repositorySourceLocation = $script:defaultLocation;
+                }
+            )
+        })
+        ThenReturned 1
+    }
 }

@@ -3,6 +3,10 @@
 
 # Prism Changelog
 
+## Unreleased
+
+* Fixed: `prism update` picks older prerelease versions (such as `rc9` instead of `rc10`) due to lexicographical prerelease sorting (#27).
+
 ## 0.12.0
 
 * Fixed: Prism fails to work with PowerShellGet 2.2.6.
